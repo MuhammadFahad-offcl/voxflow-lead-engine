@@ -4,7 +4,7 @@
 
 **[YOU] before you start this cycle**
 
-- Cycle 3 merged, `v0.3.0` tagged, HazelJS submitted.
+- Cycle 3 merged, HazelJS submitted with `v0.2.0` (slim Cycle 2), `v0.3.0` tagged (script and approval agents, #20, #23).
 - Google Cloud project with the Calendar API enabled and an OAuth client (Desktop app) — Claude will guide you in C4-01.
 - Cloudflare account with the `voxflow.agency` domain on Cloudflare DNS (needed for C4-03).
 - Decide PRD **Q8** (alert channel) before C4-06.
