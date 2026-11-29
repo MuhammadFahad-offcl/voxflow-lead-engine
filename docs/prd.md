@@ -7,7 +7,7 @@ Nov 3, 2026 · Muhammad Fahad
 | Field               | Value                                                                                                                                              |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product             | VoxFlow Lead Engine                                                                                                                                |
-| Document version    | 0.6 (reviews_unreplied needs 10 stored reviews)                                                                                                    |
+| Document version    | 0.7 (HazelJS submission from slim Cycle 2, 29 Nov 2026)                                                                                            |
 | Status              | Draft, awaiting owner review                                                                                                                       |
 | Owner               | Muhammad Fahad, Founder, VoxFlow AI Solutions                                                                                                      |
 | Technical reviewer  | Claude                                                                                                                                             |
@@ -34,7 +34,7 @@ The v1 pipeline, end to end:
 
 v1 stops at the call. Email, automated WhatsApp and follow-up sequences are out of scope until the system has run for one month on real data.
 
-Three outcomes define success: 2 new clients a month for VoxFlow, a working public HazelJS submission by 27 Nov 2026, and a codebase built to junior-developer industry standards.
+Three outcomes define success: 2 new clients a month for VoxFlow, a working public HazelJS submission (29 Nov 2026, tag `v0.2.1`), and a codebase built to junior-developer industry standards.
 
 ## Problem statement
 
@@ -53,17 +53,17 @@ The opportunity: Pakistani clinics and service businesses visibly lose customers
 
 The headline goal is 2 new VoxFlow clients a month from AI calls, measured over the December 2026 live run. Every other metric supports that goal or one of the two side goals (HazelJS submission, engineering practice).
 
-| ID  | Goal                        | Metric                                                      | Target                                       | Measured                              |
-| --- | --------------------------- | ----------------------------------------------------------- | -------------------------------------------- | ------------------------------------- |
-| G1  | Win clients                 | Clients signed from meetings the engine booked              | ≥ 2 per month                                | Dec 2026 run, reviewed early Jan 2027 |
-| G2  | Fill the founder's calendar | Video calls booked by the AI agent                          | ≥ 10 per month                               | Weekly, on the dashboard              |
-| G3  | Reach enough businesses     | Businesses called at least once                             | ≥ 1,000 per month                            | Weekly, on the dashboard              |
-| G4  | Save founder time           | Founder's daily time spent operating the engine             | ≤ 30 minutes a day                           | Self-reported, weekly                 |
-| G5  | Keep LLM cost low           | Pipeline LLM spend (Claude Haiku 5.5)                       | < $10 per month, hard cap                    | Cost page, daily                      |
-| G6  | Never stall                 | Campaigns that finish without manual repair                 | 100% (failed leads isolated and retryable)   | Per campaign                          |
-| G7  | Ship the HazelJS submission | Public repo submitted; runs from a fresh clone in demo mode | Submitted by 27 Nov 2026; setup ≤ 10 minutes | Fresh-clone test before submitting    |
-| G8  | Build like a company        | Merges through pull requests with green CI                  | 100% of merges                               | GitHub history                        |
-| G9  | Test what matters           | Line coverage on scoring rules and adapters                 | ≥ 80%                                        | CI coverage report                    |
+| ID  | Goal                        | Metric                                                      | Target                                            | Measured                              |
+| --- | --------------------------- | ----------------------------------------------------------- | ------------------------------------------------- | ------------------------------------- |
+| G1  | Win clients                 | Clients signed from meetings the engine booked              | ≥ 2 per month                                     | Dec 2026 run, reviewed early Jan 2027 |
+| G2  | Fill the founder's calendar | Video calls booked by the AI agent                          | ≥ 10 per month                                    | Weekly, on the dashboard              |
+| G3  | Reach enough businesses     | Businesses called at least once                             | ≥ 1,000 per month                                 | Weekly, on the dashboard              |
+| G4  | Save founder time           | Founder's daily time spent operating the engine             | ≤ 30 minutes a day                                | Self-reported, weekly                 |
+| G5  | Keep LLM cost low           | Pipeline LLM spend (Claude Haiku 5.5)                       | < $10 per month, hard cap                         | Cost page, daily                      |
+| G6  | Never stall                 | Campaigns that finish without manual repair                 | 100% (failed leads isolated and retryable)        | Per campaign                          |
+| G7  | Ship the HazelJS submission | Public repo submitted; runs from a fresh clone in demo mode | Submit 29 Nov 2026 (`v0.2.1`); setup ≤ 10 minutes | Fresh-clone test before submitting    |
+| G8  | Build like a company        | Merges through pull requests with green CI                  | 100% of merges                                    | GitHub history                        |
+| G9  | Test what matters           | Line coverage on scoring rules and adapters                 | ≥ 80%                                             | CI coverage report                    |
 
 **Planning model for G1–G3.** These rates are assumptions to be replaced by real December data: about 2,000 businesses scraped → 1,000 qualify (warm or hot) → 500 answer a call → 10 book a meeting (2% of answered calls) → 2 become clients (20% of meetings). If a rate comes in lower, the dashboard shows which stage to fix.
 
@@ -85,12 +85,12 @@ v1 deliberately stops at the call. The system won't:
 
 One person operates the system; two kinds of people hear from it; one reviews the code.
 
-| Persona                            | Who they are                                                            | What they need                                                                                             | How v1 serves them                                                                                                                          |
-| ---------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Operator: the founder**          | Muhammad Fahad, runs VoxFlow; technical; limited time                   | Qualified meetings on his calendar with minimal daily effort; full visibility of what was pitched and said | Campaign form, one approval per campaign, booked meetings on Google Calendar, call results and remarks on the dashboard                     |
-| **Call recipient: decision-maker** | Clinic owner, doctor or practice manager in Lahore; busy; Urdu-speaking | A short, respectful call that names a real problem in their business and offers a clear next step          | Structured Urdu script built on evidence from their own reviews and website; AI disclosure up front; one ask: a video call with the founder |
-| **Call recipient: front desk**     | Receptionist who usually answers the clinic phone                       | Know who is calling and why; pass the message on quickly                                                   | Script branch that asks for the decision-maker's name and best time to call back                                                            |
-| **Reviewer: HazelJS evaluator**    | Member of the HazelJS team assessing the ambassador submission          | Install and run the project quickly; see real Agent OS usage and clean code                                | Public repo, demo mode with fake data and a simulated call, README with setup steps and the HazelJS features used                           |
+| Persona                            | Who they are                                                            | What they need                                                                                             | How v1 serves them                                                                                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Operator: the founder**          | Muhammad Fahad, runs VoxFlow; technical; limited time                   | Qualified meetings on his calendar with minimal daily effort; full visibility of what was pitched and said | Campaign form, one approval per campaign, booked meetings on Google Calendar, call results and remarks on the dashboard                                    |
+| **Call recipient: decision-maker** | Clinic owner, doctor or practice manager in Lahore; busy; Urdu-speaking | A short, respectful call that names a real problem in their business and offers a clear next step          | Structured Urdu script built on evidence from their own reviews and website; AI disclosure up front; one ask: a video call with the founder                |
+| **Call recipient: front desk**     | Receptionist who usually answers the clinic phone                       | Know who is calling and why; pass the message on quickly                                                   | Script branch that asks for the decision-maker's name and best time to call back                                                                           |
+| **Reviewer: HazelJS evaluator**    | Member of the HazelJS team assessing the ambassador submission          | Install and run the project quickly; see real Agent OS usage and clean code                                | Public repo, demo mode with fake data (discover to solution; a simulated call once calls are built), README with setup steps and the HazelJS features used |
 
 ## End-to-end user journey
 
@@ -400,7 +400,7 @@ gantt
   Cycle 3 AI calls                :c3, 2026-11-21, 7d
   Cycle 4 Booking and operations  :c4, 2026-11-28, 7d
   section Milestones
-  HazelJS submission              :milestone, m1, 2026-11-27, 0d
+  HazelJS submission              :milestone, m1, 2026-11-29, 0d
   v1.0 release                    :milestone, m2, 2026-12-04, 0d
   section Run
   Live run                        :live, 2026-12-05, 27d
@@ -413,9 +413,10 @@ gantt
 2. **Cycle 2, Solutions and scripts.** Deliverable: every warm and hot lead has its service, reason and Urdu script; campaigns can be approved.
    - Scope: FR-16 to FR-19; approval screen; eval set of 10 fictional clinics.
    - Exit: the eval set passes in CI; an approval survives a restart.
-3. **Cycle 3, AI calls (HazelJS submission).** Deliverable: approved campaigns are called by the Urdu AI agent, and results, reasons and English remarks appear on the dashboard.
-   - Scope: FR-20 to FR-24, FR-28, FR-29, FR-33, FR-35, FR-36; README and demo video.
-   - Exit: test calls to the founder's own phones produce correct outcomes; demo mode runs from a fresh clone in ≤ 10 minutes; submission sent on 27 November.
+   - HazelJS submission (moved here from Cycle 3): a slim Cycle 2 shipped the catalog (FR-16, read-only, #163), the solution agent (FR-17) and the lead page, tagged `v0.2.0` and, after the final review, `v0.2.1`, for the submission on 29 Nov 2026. The script and approval agents (FR-18, FR-19) moved to the `v0.3.0` milestone.
+3. **Cycle 3, AI calls.** Deliverable: approved campaigns are called by the Urdu AI agent, and results, reasons and English remarks appear on the dashboard.
+   - Scope: FR-20 to FR-24, FR-28, FR-29, FR-33, FR-35, FR-36.
+   - Exit: test calls to the founder's own phones produce correct outcomes; demo mode runs from a fresh clone in ≤ 10 minutes.
 4. **Cycle 4, Booking and operations (v1.0).** Deliverable: interested businesses are booked into the founder's calendar during the call; the engine runs reliably on the laptop.
    - Scope: FR-25 to FR-27, FR-31, FR-34; Cloudflare Tunnel; nightly backups; alerts; cost page.
    - Exit: a test call books a real calendar event with a Meet link; a backup restore succeeds; v1.0 tagged on 4 December.
@@ -526,6 +527,7 @@ What comes after v1 is decided in early January 2027 from the December data, not
 
 | Date        | Version | Change                                                                                                         |
 | ----------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| 29 Nov 2026 | 0.7     | Submission moved to slim Cycle 2, due 29 Nov as `v0.2.1`; FR-16 read-only (#163); FR-18/19 to `v0.3.0`         |
 | 12 Nov 2026 | 0.6     | Lead scoring: reviews_unreplied needs at least 10 stored reviews; fewer gives a 0-point signal with the reason |
 | 9 Nov 2026  | 0.5     | Cycle 1 slipped 4 days; HazelJS has no fixed deadline (Q9)                                                     |
 | 5 Nov 2026  | 0.4     | FR-8: closed places, keyword plurals, government or school names. FR-7: reopened places re-checked             |

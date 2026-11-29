@@ -20,7 +20,7 @@ Cycle 1, "Scored leads", was planned to end on 9 Nov. It moved to 13 Nov (PRD 0.
   - discovery, website reading, web context, reviews, LLM labelling and scoring run per lead in a HazelJS `AgentGraph`;
   - the lead table filters, sorts and expands each lead to its evidence;
   - the CSV holds exactly the filtered rows.
-- **Tag:** `v0.1.0`, after the founder's approval. **Demo video:** _(link to add)_
+- **Tag:** `v0.1.0`, after the founder's approval. **Demo video:** none recorded for Cycle 1.
 
 ## Went well
 
