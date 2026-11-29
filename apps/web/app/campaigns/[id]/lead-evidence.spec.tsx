@@ -1,8 +1,9 @@
 /**
  * Component tests of the expanded lead row, rendered to HTML with react-dom/server (no browser,
- * no testing library): the breakdown, every signal's evidence, 0-point notes, sources and errors.
+ * no testing library): the breakdown, every signal's evidence, 0-point notes, sources, and the
+ * error line, shown only for FAILED leads.
  *
- * Serves: FR-14 (every point has evidence), FR-30, FR-32; issue #16.
+ * Serves: FR-14 (every point has evidence), FR-30, FR-32; issues #16, #32 (final review).
  * Used by: `pnpm test`, through the `web` project in jest.config.mjs.
  */
 import { describe, expect, it } from '@jest/globals';
@@ -116,5 +117,25 @@ describe('LeadEvidence', () => {
 
     expect(textOf(failed)).toContain('Failed at LABEL_REVIEWS: Review labelling failed');
     expect(textOf(failed)).toContain('No evidence yet: this lead has not been scored.');
+  });
+});
+
+// Proves FR-32's "Failed at" line belongs to FAILED leads only (#32 final review, S7).
+describe('LeadEvidence error line', () => {
+  it('does not say "Failed at" for a scored lead that keeps a step note in its error', () => {
+    const scored = {
+      ...lead,
+      failedStep: 'ENRICH_REVIEWS',
+      error: 'Paid Apify reviews run returned no reviews for this business',
+    };
+
+    expect(textOf(scored)).not.toContain('Failed at');
+    expect(textOf(scored)).toContain('+15 phone_unanswered_reviews');
+  });
+
+  it('still names the step for a FAILED lead with no stored error', () => {
+    const failed = { ...lead, status: 'FAILED' as const, failedStep: 'SCORE', error: null };
+
+    expect(textOf(failed)).toContain('Failed at SCORE: no error stored');
   });
 });

@@ -6,7 +6,7 @@ An AI agent system that finds local businesses, scores how much they need AI aut
 
 Built by [VoxFlow AI Solutions](https://voxflow.agency) with [HazelJS](https://hazeljs.ai) agents. First niche: dental clinics in Lahore.
 
-> **Status:** in development. Cycle 1 (scored leads) shipped as `v0.1.0`. From Cycle 2, `main` has the catalog with embeddings (#17), the solution agent (#19) and the lead detail page (#24). The script agent (#20) and the approval agent (#23) are not built; they are in the `v0.3.0` milestone. Calls and booking (Cycles 3 and 4) have not started, so the plan of v1 by 4 Dec 2026 has slipped. No business has been called. See [`docs/backlog.md`](docs/backlog.md).
+> **Status:** in development. Cycle 1 (scored leads) shipped as `v0.1.0`. From Cycle 2, `main` has the catalog with embeddings (#17), the solution agent (#19) and the lead detail page (#24). The script agent (#20) and the approval agent (#23) are not built; they are in the `v0.3.0` milestone. Calls and booking (Cycles 3 and 4) have not started, so the plan of v1 by 4 Dec 2026 has slipped. No business has been called. The HazelJS submission is `v0.2.1`: `v0.2.0` (the first submission tag, kept as it is) plus the fixes from the final review (#32). See [`docs/backlog.md`](docs/backlog.md).
 
 ## How it works
 
@@ -32,11 +32,12 @@ Read [`docs/architecture.md`](docs/architecture.md) for diagrams and [`docs/adr/
 Only what runs on `main` (HazelJS 2.1.3):
 
 - **`AgentGraph`**: one graph run per lead, nodes website → web context → review labels → score → solution, COLD leads stop after score. [`lead.graph.ts`](apps/api/src/pipeline/lead.graph.ts)
-- **SQL durable run store**: `createSqlDurableRunStore` over Prisma records every graph run and its checkpoints (`agent_runs`, `agent_run_checkpoints`). `AgentGraph.execute()` cannot resume in 2.1.3, so a retried lead starts a new run at its next step. [`lead.graph.ts`](apps/api/src/pipeline/lead.graph.ts)
+- **SQL durable run store**: `createSqlDurableRunStore` over Prisma. Our lead graph code writes each run's status and one checkpoint per node through it (`agent_runs`, `agent_run_checkpoints`); `AgentGraph.execute()` in 2.1.3 neither writes to a run store nor resumes, so a retried lead starts a new run at its next step. [`lead.graph.ts`](apps/api/src/pipeline/lead.graph.ts)
 - **`@Agent` / `@Tool` on `AgentRuntime`**: the solution agent, with one tool, `searchCatalog`. [`solution.agent.ts`](apps/api/src/agents/solution.agent.ts)
 - **A custom `LLMProvider`**: the agent's model calls go through the monthly LLM spend cap. [`gated-llm.provider.ts`](apps/api/src/llm/gated-llm.provider.ts)
 - **`@hazeljs/testing`**: `describeAgent` and `bindAgentSuite` run the real runtime, agent and tool against scripted fictional answers. [`solution.agent.spec.ts`](apps/api/src/agents/solution.agent.spec.ts)
 - **`@hazeljs/core`**: modules, DI and controllers ([`app.module.ts`](apps/api/src/app.module.ts)); the `/health` and `/ready` probes are built into `HazelApp` ([`bootstrap.ts`](apps/api/src/bootstrap.ts)), with the database check registered in [`server.ts`](apps/api/src/server.ts).
+- **Also used:** `@hazeljs/core` shutdown handling, `registerShutdownHandler` and the `ShutdownManager` ([`bootstrap.ts`](apps/api/src/bootstrap.ts), [`worker.ts`](apps/api/src/worker.ts)) and HTTP errors such as `NotFoundError` and `ConflictError` ([`campaigns.service.ts`](apps/api/src/modules/campaigns/campaigns.service.ts)); the `@hazeljs/agent` run statuses, which the lead graph sets on each run ([`lead.graph.ts`](apps/api/src/pipeline/lead.graph.ts)); `expectTools` from `@hazeljs/testing` ([`solution.agent.spec.ts`](apps/api/src/agents/solution.agent.spec.ts)).
 
 Details in [`docs/hazeljs-submission.md`](docs/hazeljs-submission.md).
 
@@ -72,14 +73,14 @@ pnpm dev                      # dashboard http://127.0.0.1:3000, API http://127.
 
 1. Open http://127.0.0.1:3000 and choose **New campaign**.
 2. Niche: dental clinic. City: Lahore. Areas: click the **DHA** chip only. DHA is the area whose fictional clinics have recorded answers for every step; an area with no fixtures pauses the campaign.
-3. Create it. Within about a minute the worker discovers the clinics, then enriches, labels and scores them, and runs the solution agent on the WARM ones. The campaign page refreshes itself every 10 seconds while the worker runs. Expect 12 found, 1 duplicate, 2 filtered out and 11 leads: 6 WARM, 3 COLD. The campaign then stays at **Scoring**: the next step, the script agent (#20), is not built, so "Scoring" is where a finished demo campaign stops.
+3. Create it. Within about a minute the worker discovers the clinics, then enriches, labels and scores them, and runs the solution agent on the WARM ones. The campaign page refreshes itself every 10 seconds while the worker runs. Expect 12 found, 1 duplicate, 2 filtered out and 11 leads: 9 scored (6 WARM, 3 COLD) and the 2 filtered out, which have no score. The campaign then stays at **Scoring**: the next step, the script agent (#20), is not built, so "Scoring" is where a finished demo campaign stops.
 4. Click a lead's name to see its score breakdown, then **Open the lead page**. Fictional Bright Smile Dental (`p01.example.com`, 67, WARM) shows the chosen service, "Missed-call WhatsApp reply", with the two signals it cites highlighted. Fictional DHA Family Dentistry (`p03.example.com`, 47, WARM) has status `NO_STRONG_SIGNAL`: no pain signal, so no service is picked. Five of the six WARM clinics get a service. "Picked by claude-haiku-5-5" names the model whose answers were recorded; demo mode replays them and calls no model.
 
 A fresh clone on Windows (28 Nov 2026) took about 2½ minutes from `git clone` to the lead pages, with the Docker images and the pnpm store already on the machine; `pnpm install` was 74 s of it. A first install also downloads the images and packages.
 
 Each fictional clinic is stored once, so a second DHA campaign finds only duplicates. To run the demo again from empty, use option 2 under [Change the database password](#change-the-database-password) (it deletes all data), then the seed again.
 
-Demo mode replaces Apify, the website reader, Perplexity (search and embeddings) and the LLM with fake adapters. They use the fictional clinics in `fixtures/` and model answers recorded once, so discover → enrich → score → solution runs offline. There are no voice or calendar adapters yet, so nothing is called or booked, in demo mode or otherwise. The fake adapters still write fictional `CostRecord` rows, which count toward the spend caps and show in `pnpm db:studio`; no money is spent. The demo has no HOT lead: the fictional clinics have too few reviews for the review signals.
+Demo mode replaces Apify, the website reader, Perplexity (search and embeddings) and the LLM with fake adapters. They use the fictional clinics in `fixtures/` and model answers recorded once, so discover → enrich → score → solution runs offline. There are no voice or calendar adapters yet, so nothing is called or booked, in demo mode or otherwise. The fake adapters still write fictional `CostRecord` rows, which count toward the spend caps and show in `pnpm db:studio`; no money is spent. The demo has no HOT lead: the fictional clinics store at most 3 reviews, and `reviews_unreplied` needs at least 10, so it gives 0 points (the other review signals still count).
 
 To use real services, set `DEMO_MODE=false` and fill the keys in `.env` (see `.env.example`).
 
@@ -139,7 +140,9 @@ After `git pull`, run `pnpm install` and then `pnpm db:migrate`. `pnpm install` 
 - **Transitive advisories in `basic-ftp`** (through `apify-client`): one high, two moderate in `pnpm audit --prod`. #151.
 - **Lightpanda's outbound requests are not pinned** to the checked public addresses, so a DNS-rebinding site could reach the laptop. #94.
 - **Database integration tests can fail** on the first full run after an install; a second run passes. #125.
-- **Demo data is small.** Only DHA has fixtures for every step, a second DHA campaign is all duplicates, and there is no HOT lead (see the quick start). No issue.
+- **Demo data is small.** Only DHA has fixtures for every step, a second DHA campaign is all duplicates, and there is no HOT lead, because `reviews_unreplied` needs 10 stored reviews (see the quick start). No issue.
+- **A Perplexity cap pause is not visible on the dashboard** (FR-33). When the daily Perplexity cap is reached, the leads wait at Enriching with no banner and no pause reason; only the LLM cap has a banner. Tracked in #178.
+- **A stopped or killed worker holds its leads' claims for 15 minutes.** Leads it was running wait, and their campaign stays at Enriching on the dashboard, until the lease expires; then they resume with nothing duplicated. Tracked in #179.
 
 ## Roadmap
 

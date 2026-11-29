@@ -1,11 +1,11 @@
 # AI Handoff — VoxFlow Lead Engine
 
-> Last updated: 2026-11-28. For the full project context read `CLAUDE.md`, then `docs/prd.md` and `docs/architecture.md` (its "What is on `main`" table). The decision sections below are a log; each is dated.
+> Last updated: 2026-11-29. For the full project context read `CLAUDE.md`, then `docs/prd.md` and `docs/architecture.md` (its "What is on `main`" table). The decision sections below are a log; each is dated.
 
-## Current status (28 Nov 2026)
+## Current status (29 Nov 2026)
 
 - **Cycle 1** closed; `v0.1.0` tagged.
-- **Slim Cycle 2** for the HazelJS submission (29 Nov 2026, #32): on `main` are the catalog with embeddings (#17), the solution agent in the lead graph (#19) and the lead detail page (#24, PRs #174 and #175). `v0.2.0` is tagged by Fahad after the #32 docs pass merges, not before.
+- **Slim Cycle 2** for the HazelJS submission (29 Nov 2026, #32): on `main` are the catalog with embeddings (#17), the solution agent in the lead graph (#19) and the lead detail page (#24, PRs #174 and #175). `v0.2.0` was tagged on 29 Nov 2026 after the #32 docs pass. The final review (#32) added fixes; the submission is `v0.2.1`, tagged by Fahad on that PR's merge commit. `v0.2.0` stays as it is.
 - **Roadmap after the submission:** the script agent (#20) and the approval agent (#23) are in the `v0.3.0` milestone. Start #20 from the agreed design in the comment on #20; #23 needs a guard against `approveAndResume` running a tool twice (README → Contributions to HazelJS).
 - **Still open in the Cycle 2 milestone:** #18, #21, #22 and chores #125, #150, #151, #156. Moving them is Fahad's call.
 - **Upstream:** three HazelJS 2.1.3 problems are reproduced and filed: [hazel-js/hazeljs#41](https://github.com/hazel-js/hazeljs/issues/41) (`maxSteps`/`enableMemory` ignored), [#42](https://github.com/hazel-js/hazeljs/issues/42) (`approveAndResume` runs the tool twice), [#43](https://github.com/hazel-js/hazeljs/issues/43) (`@hazeljs/eval` optional peer). The drafts and outputs are in a comment on #32 and in the #32 PR description. hazel-js/hazeljs#35 and #36 were filed earlier and fixed by the HazelJS team in 2.0.14.
@@ -73,7 +73,7 @@ All stored reviews of a place (up to the 30 newest) are labelled by the LLM in o
 
 ### #15 decisions (2026-11-12)
 
-- **The lead graph is a HazelJS `AgentGraph`** of function nodes: `ENRICH_WEBSITE → ENRICH_CONTEXT → LABEL_REVIEWS → SCORE → END` (`pipeline/lead.graph.ts`). Runs and checkpoints go through HazelJS's `createSqlDurableRunStore` (`agent_runs`, `agent_run_checkpoints`); `Lead.graphRunId` holds the run id. `@hazeljs/eval` is installed only because `@hazeljs/agent` cannot be imported without it; still true in 2.1.3 (ADR-0001 updates).
+- **The lead graph is a HazelJS `AgentGraph`** of function nodes: `ENRICH_WEBSITE → ENRICH_CONTEXT → LABEL_REVIEWS → SCORE → END` (`pipeline/lead.graph.ts`). Since #19, SCORE leads WARM and HOT leads on to `SOLUTION → END`; COLD leads still end after SCORE. Runs and checkpoints go through HazelJS's `createSqlDurableRunStore` (`agent_runs`, `agent_run_checkpoints`); `Lead.graphRunId` holds the run id. `@hazeljs/eval` is installed only because `@hazeljs/agent` cannot be imported without it; still true in 2.1.3 (ADR-0001 updates).
 - **No resume in AgentGraph (2.0.13 and 2.1.3):** a resumed or retried lead starts a new run at its next step, chosen from its status; every step skips stored work. Each node renews the runner's claim first.
 - **Reviews are a once-per-campaign pre-step** in the lead runner, not a graph node: one paid Apify run per campaign (ADR-0015). A lead is claimed only once its reviews are settled.
 - **Failures:** a node error marks the lead FAILED with `failedStep` and a stored sentence (never a library's message). A failed web search does **not** fail the lead (FR-12 is "should", #12).
@@ -83,7 +83,7 @@ All stored reviews of a place (up to the 30 newest) are labelled by the LLM in o
 - **Retry:** `POST /leads/:id/retry` puts a FAILED lead back at ENRICHED (labelling or scoring failed) or DISCOVERED (otherwise).
 - **`LEAD_RUNNER_CONCURRENCY`** (env, 1–10, default 3) is the number of leads per pass.
 - **`pnpm dev` starts the worker too, and its first pass runs within a second.** To send an API request without the worker (e.g. to pause a campaign), start only the API: `pnpm --filter @voxflow/shared build && pnpm --filter api build && pnpm --filter api dev:start`.
-- Fahad's real DHA campaign `cmw3kqq6n0000vgva01vcfdef` (#10, niche v3) is **PAUSED** in his dev DB. Do not resume it without his go: in live mode the worker would buy reviews and make Perplexity and Claude calls for its 56 leads.
+- Fahad's real DHA campaign (#10, niche v3; ask him for its id) is **PAUSED** in his dev DB. Do not resume it without his go: in live mode the worker would buy reviews and make Perplexity and Claude calls for its 56 leads.
 
 ### #16 decisions (2026-11-12)
 
@@ -110,7 +110,7 @@ All stored reviews of a place (up to the 30 newest) are labelled by the LLM in o
 ### Checkpoints
 
 - **Cycle 1 close (S-8):** run on 2026-11-12; `v0.1.0` tagged.
-- **Submission (#32):** `v0.2.0` only on Fahad's word, after the docs pass merges.
+- **Submission (#32):** `v0.2.0` tagged on 29 Nov 2026; `v0.2.1` (the final-review fixes) is the submission tag, set only on Fahad's word after that PR merges.
 
 ## What "stop and ask" means
 

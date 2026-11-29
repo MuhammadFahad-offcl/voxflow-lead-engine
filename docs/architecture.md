@@ -301,7 +301,7 @@ All configuration is read once from environment variables, validated by a Zod sc
 | Eval        | `evals/` runner                    | 10 fictional clinics: catalog-only solutions, no invented evidence    | Every PR touching agents or prompts          |
 | End-to-end  | Demo mode script                   | One campaign from create to logged call result                        | End of every cycle                           |
 
-Built today: unit, integration and agent tests (91 suites, 1,062 tests on 28 Nov 2026). The eval set is roadmap (#21), and the end-to-end demo run is manual and ends at the solution (README quick start).
+Built today: unit, integration and agent tests (91 suites, 1,065 tests on 29 Nov 2026). The eval set is roadmap (#21), and the end-to-end demo run is manual and ends at the solution (README quick start).
 
 ## 16. HazelJS features used (for the submission)
 
@@ -310,7 +310,7 @@ The four direct HazelJS packages are pinned at 2.1.3 in `apps/api/package.json` 
 **Installed and used:**
 
 - `@hazeljs/core`: modules, DI, controllers (`app.module.ts`, `modules/`); the `/health` and `/ready` probes built into `HazelApp` (`bootstrap.ts`), with the `db` check registered in `server.ts`.
-- `@hazeljs/agent`: `AgentGraph` with function nodes and `createSqlDurableRunStore` (`pipeline/lead.graph.ts`); `AgentRuntime`, `@Agent` and `@Tool` (`agents/solution.agent.ts`); the `LLMProvider` interface (`llm/gated-llm.provider.ts`).
+- `@hazeljs/agent`: `AgentGraph` with function nodes, and `createSqlDurableRunStore`, through which our lead graph code writes each run's status and one checkpoint per node; `AgentGraph.execute()` in 2.1.3 neither writes to a run store nor resumes (`pipeline/lead.graph.ts`); `AgentRuntime`, `@Agent` and `@Tool` (`agents/solution.agent.ts`); the `LLMProvider` interface (`llm/gated-llm.provider.ts`).
 - `@hazeljs/testing`: `describeAgent`, `bindAgentSuite` (`agents/solution.agent.spec.ts`).
 
 **Installed, not used:** `@hazeljs/eval`, a direct dependency only because `@hazeljs/agent` cannot be imported without it (ADR-0001); `@hazeljs/rag`, `@hazeljs/prompts` and `@hazeljs/resilience`, installed automatically as peers of `@hazeljs/agent` and never imported.

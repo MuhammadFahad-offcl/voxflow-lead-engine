@@ -5,7 +5,8 @@
  * lead page, the signals the Solution cites are highlighted.
  *
  * Serves: FR-14 (every point has evidence), FR-30 (lead table rows expand to their evidence; the
- * lead page), FR-17 (the signals a pick cites), FR-32 (a FAILED lead's error); issues #16, #24.
+ * lead page), FR-17 (the signals a pick cites), FR-32 (a FAILED lead's error, and only a FAILED
+ * lead's: #32 final review); issues #16, #24.
  * Used by: apps/web/app/campaigns/[id]/lead-table.tsx, apps/web/app/leads/[id]/lead-detail.tsx,
  * ./lead-evidence.spec.tsx.
  */
@@ -33,9 +34,11 @@ export function LeadEvidence({
 }: Readonly<{ lead: LeadRow; cited?: ReadonlySet<string> }>) {
   return (
     <div className="space-y-3 bg-slate-50 px-4 py-3 text-sm">
-      {lead.error === null ? null : (
+      {/* Only a FAILED lead: other steps also store a note in `error` (e.g. the reviews step's
+          "returned no reviews" marker) on leads that went on to be scored. */}
+      {lead.status !== 'FAILED' ? null : (
         <p className="text-red-800">
-          Failed at {lead.failedStep ?? 'an unknown step'}: {lead.error}
+          Failed at {lead.failedStep ?? 'an unknown step'}: {lead.error ?? 'no error stored'}
         </p>
       )}
       {lead.breakdown === null ? null : (
