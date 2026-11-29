@@ -205,7 +205,7 @@ Issue #<#>: HazelJS submission. Trace: NFR-11, docs/hazeljs-submission.md (crite
 3. Fill every row of docs/hazeljs-submission.md mapping each judging criterion to evidence in the repo.
 4. Write the demo video script (3–4 min): problem → create campaign → evidence → approval → simulated call →
    result → code tour of lead.graph.ts, approval agent, Gatekeeper policies → tests/CI.
-5. Tag v0.3.0 with release notes.
+5. Tag v0.2.0 (slim Cycle 2 submission) with release notes.
 [YOU]: record the video, upload unlisted to YouTube, add the link to README, submit the repo at
 https://hazeljs.ai/build#submit on 27 Nov.
 ```
@@ -214,4 +214,4 @@ https://hazeljs.ai/build#submit on 27 Nov.
 
 ## Cycle 3 close
 
-Run **S-8** with `<N> = 3`. Submit to HazelJS. Tag `v0.3.0`.
+Run **S-8** with `<N> = 3`. Submit to HazelJS with `v0.2.0` (slim Cycle 2). `v0.3.0` is the script and approval agents (#20, #23).
