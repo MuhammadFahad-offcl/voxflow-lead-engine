@@ -2,7 +2,8 @@
  * The lead table of a campaign page: one row per lead, sortable column headings, and each row
  * expanding (native `<details>`, no client script) to its evidence. A FAILED row's Retry button is
  * in its expanded part: a form may not sit inside `<summary>`. So is the link to the lead page: a
- * link inside `<summary>` (a button to screen readers) may not be announced.
+ * link inside `<summary>` (a button to screen readers) may not be announced. Each row's name has
+ * a ▸ marker and a dotted underline, so it looks openable (#32 final review).
  *
  * Serves: FR-30 (lead table: sort, expand to evidence; link to the lead page), FR-14, FR-32
  * (retry); issues #16, #24.
@@ -65,9 +66,22 @@ export function LeadTable({
         {heading('Status')}
       </div>
       {page.leads.map((lead) => (
-        <details key={lead.id} className="border-b last:border-0">
+        <details key={lead.id} className="group border-b last:border-0">
           <summary className={`${COLUMNS} cursor-pointer hover:bg-slate-50`}>
-            {cell('Name', lead.name, 'font-medium')}
+            <span className="font-medium">
+              <span className="sr-only">Name: </span>
+              {/* A grid <summary> loses the browser's disclosure triangle, so the row would not
+                  look openable: draw one, turned when the row is open. */}
+              <span
+                aria-hidden="true"
+                className="mr-1 inline-block text-slate-400 transition-transform group-open:rotate-90"
+              >
+                ▸
+              </span>
+              <span className="underline decoration-dotted underline-offset-2 group-hover:decoration-solid">
+                {lead.name}
+              </span>
+            </span>
             {cell('Area', lead.area ?? '—')}
             {cell('Phone', lead.phone ?? '—')}
             {cell('Reviews', lead.reviewCount ?? '—')}
